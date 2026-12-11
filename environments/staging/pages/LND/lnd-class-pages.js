@@ -184,7 +184,14 @@ async function addClassSession(page, scope, { subject, date, start, end }) {
 class EditScheduleDrawer {
   constructor(page) {
     this.page = page;
-    this.root = namedDialog(page, EDIT_SCHEDULE_TITLE);
+    const drawer = exactText(page, EDIT_SCHEDULE_TITLE).filter({ visible: true })
+      .locator('xpath=ancestor::*[not(self::html or self::body)]')
+      .filter({ has: page.getByRole('table') })
+      .filter({ has: button(page, 'Hủy') })
+      .filter({ has: button(page, 'Cập nhật') })
+      .last();
+    // Both locators can match when the drawer has a dialog wrapper. Use the inner match.
+    this.root = namedDialog(page, EDIT_SCHEDULE_TITLE).or(drawer).last();
   }
 
   session(text) {
